@@ -6,6 +6,7 @@ in vec2 TexCoords;
 out vec4 FragColor;
 
 struct Material {
+    sampler2D texture_diffuse;
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
@@ -21,12 +22,14 @@ uniform float lightLinear;
 uniform float lightQuadratic;
 
 void main() {
-    vec3 ambient = material.ambient * lightColor;
+    vec4 texColor = texture(material.texture_diffuse, TexCoords);
+
+    vec3 ambient = material.ambient * lightColor * texColor.rgb;
 
     vec3 norm = normalize(Normal);
     vec3 lightDir = normalize(lightPos - FragPos);
     float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = material.diffuse * diff * lightColor;
+    vec3 diffuse = material.diffuse * diff * lightColor * texColor.rgb;
 
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 halfwayDir = normalize(lightDir + viewDir);
