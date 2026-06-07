@@ -16,15 +16,26 @@ namespace Config {
     const float MOUSE_SENSITIVITY = 0.1f;
 
     namespace Paths {
-        const std::string SHADER_VERT = "res/shaders/sphere.vert";
-        const std::string SHADER_FRAG = "res/shaders/sphere.frag";
+        // Шейдери
+        const std::string PLANET_VERT = "res/shaders/sphere.vert";
+        const std::string PLANET_FRAG = "res/shaders/sphere.frag";
         const std::string SUN_VERT = "res/shaders/sun.vert";
         const std::string SUN_FRAG = "res/shaders/sun.frag";
-        const std::string JUPITER_MODEL = "res/models/sphere.obj";
-        const std::string JUPITER_TEXTURE = "res/textures/jupiter.jpg";
-        const std::string SKYBOX_TEXTURE = "res/textures/stars.jpg";
         const std::string SKYBOX_VERT = "res/shaders/skybox.vert";
         const std::string SKYBOX_FRAG = "res/shaders/skybox.frag";
+
+        // Моделі
+        const std::string SPHERE_MODEL = "res/models/sphere.obj";
+        const std::string RING_MODEL = "res/models/ring.obj";
+
+        // Текстури
+        const std::string SKYBOX_TEXTURE = "res/textures/stars.jpg";
+        const std::string SUN_TEXTURE = "res/textures/sun.jpg";
+        const std::string JUPITER_TEXTURE = "res/textures/jupiter.jpg";
+        const std::string SATURN_TEXTURE = "res/textures/saturn.jpg";
+        const std::string MARS_TEXTURE = "res/textures/mars.jpg";
+        const std::string EARTH_TEXTURE = "res/textures/earth.jpg";
+        const std::string RING_TEXTURE = "res/textures/ring.png";
 
     }
 

@@ -38,17 +38,21 @@ int main() {
                         Config::Paths::SKYBOX_FRAG.c_str());
     Texture starTexture(Config::Paths::SKYBOX_TEXTURE.c_str());
 
-    Shader shader(Config::Paths::SHADER_VERT.c_str(),
-                  Config::Paths::SHADER_FRAG.c_str());
+    Shader planetShader(Config::Paths::PLANET_VERT.c_str(),
+                        Config::Paths::PLANET_FRAG.c_str());
 
     Shader sunShader(Config::Paths::SUN_VERT.c_str(),
                      Config::Paths::SUN_FRAG.c_str());
 
     Skybox skybox(&starTexture, &skyboxShader);
-    SolarSystem solarSystem(shader, sunShader);
+    SolarSystem solarSystem(planetShader, sunShader);
 
     std::cout << "=== Solar System ===" << std::endl;
-    std::cout << "Controls: WASD - move camera, Mouse - look around, R - focus on Sun" << std::endl;
+    std::cout << "Controls: WASD - move camera, Mouse - look around" << std::endl;
+    std::cout << "R - focus on Sun" << std::endl;
+    std::cout << "E - focus on Earth" << std::endl;
+
+    static bool lastE = false;
 
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = glfwGetTime();
@@ -56,6 +60,15 @@ int main() {
         lastFrame = currentFrame;
 
         scene.processInput(window, deltaTime);
+
+        bool currentE = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
+        if (currentE && !lastE) {
+            glm::vec3 earthPos = solarSystem.getEarthPosition();
+            scene.focusOnPlanet(earthPos);
+            std::cout << "Focusing on Earth at position: ("
+                      << earthPos.x << ", " << earthPos.y << ", " << earthPos.z << ")" << std::endl;
+        }
+        lastE = currentE;
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -68,7 +81,6 @@ int main() {
         glDepthMask(GL_TRUE);
 
         glEnable(GL_DEPTH_TEST);
-
         solarSystem.update(deltaTime);
         solarSystem.draw(projection, view, scene.camera.Position);
 

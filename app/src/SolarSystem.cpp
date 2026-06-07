@@ -10,7 +10,7 @@
 
 SolarSystem::SolarSystem(Shader& planetShader, Shader& sunShader)
     : planetShader(planetShader), sunShader(sunShader),
-      ambientLight(0.3f, 0.25f, 0.2f),
+      ambientLight(0.4f, 0.35f, 0.3f),
       lightConstant(1.0f), lightLinear(0.09f), lightQuadratic(0.032f) {
 
     lightPos = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -26,8 +26,8 @@ SolarSystem::SolarSystem(Shader& planetShader, Shader& sunShader)
 
 void SolarSystem::setupSun() {
     Planet sun;
-    sun.model = std::make_unique<Model>("res/models/sphere.obj");
-    sun.texture = std::make_unique<Texture>("res/textures/sun.jpg");
+    sun.model = std::make_unique<Model>(Config::Paths::SPHERE_MODEL);
+    sun.texture = std::make_unique<Texture>(Config::Paths::SUN_TEXTURE.c_str());
     sun.hasTexture = true;
     sun.color = glm::vec3(1.0f, 0.8f, 0.4f);
     sun.scale = glm::vec3(2.0f);
@@ -48,8 +48,8 @@ void SolarSystem::setupSun() {
 void SolarSystem::setupPlanets() {
     // Юпітер
     Planet jupiter;
-    jupiter.model = std::make_unique<Model>("res/models/sphere.obj");
-    jupiter.texture = std::make_unique<Texture>("res/textures/jupiter.jpg");
+    jupiter.model = std::make_unique<Model>(Config::Paths::SPHERE_MODEL);
+    jupiter.texture = std::make_unique<Texture>(Config::Paths::JUPITER_TEXTURE.c_str());
     jupiter.hasTexture = true;
     jupiter.color = glm::vec3(0.8f, 0.6f, 0.3f);
     jupiter.scale = glm::vec3(1.0f);
@@ -68,8 +68,8 @@ void SolarSystem::setupPlanets() {
 
     // Сатурн
     Planet saturn;
-    saturn.model = std::make_unique<Model>("res/models/sphere.obj");
-    saturn.texture = std::make_unique<Texture>("res/textures/saturn.jpg");
+    saturn.model = std::make_unique<Model>(Config::Paths::SPHERE_MODEL);
+    saturn.texture = std::make_unique<Texture>(Config::Paths::SATURN_TEXTURE.c_str());
     saturn.hasTexture = true;
     saturn.color = glm::vec3(0.9f, 0.7f, 0.4f);
     saturn.scale = glm::vec3(0.8f);
@@ -85,15 +85,16 @@ void SolarSystem::setupPlanets() {
     saturn.material.shininess = 28.0f;
 
     saturn.hasRing = true;
-    saturn.ringModel = std::make_unique<Model>("res/models/ring.obj");
-    saturn.ringTexture = std::make_unique<Texture>("res/textures/ring.png");
+    saturn.ringModel = std::make_unique<Model>(Config::Paths::RING_MODEL);
+    saturn.ringTexture = std::make_unique<Texture>(Config::Paths::RING_TEXTURE.c_str());
 
     planets.push_back(std::move(saturn));
 
     // Марс
     Planet mars;
-    mars.model = std::make_unique<Model>("res/models/sphere.obj");
-    mars.hasTexture = false;
+    mars.model = std::make_unique<Model>(Config::Paths::SPHERE_MODEL);
+    mars.texture = std::make_unique<Texture>(Config::Paths::MARS_TEXTURE.c_str());
+    mars.hasTexture = true;
     mars.color = glm::vec3(0.9f, 0.3f, 0.2f);
     mars.scale = glm::vec3(0.4f);
     mars.orbitRadius = 4.4f;
@@ -111,8 +112,8 @@ void SolarSystem::setupPlanets() {
 
     // Земля
     Planet earth;
-    earth.model = std::make_unique<Model>("res/models/sphere.obj");
-    earth.texture = std::make_unique<Texture>("res/textures/earth.jpg");
+    earth.model = std::make_unique<Model>(Config::Paths::SPHERE_MODEL);
+    earth.texture = std::make_unique<Texture>(Config::Paths::EARTH_TEXTURE.c_str());
     earth.hasTexture = true;
     earth.color = glm::vec3(0.2f, 0.5f, 0.8f);
     earth.scale = glm::vec3(0.6f);
@@ -244,4 +245,16 @@ void SolarSystem::draw(const glm::mat4& proj, const glm::mat4& v, const glm::vec
     for (auto& planet : planets) {
         drawPlanet(planet);
     }
+}
+
+glm::vec3 SolarSystem::getEarthPosition() const {
+    for (const auto& planet : planets) {
+        if (planet.orbitRadius == 3.0f) {
+            float radAngle = glm::radians(planet.currentAngle);
+            float x = planet.orbitRadius * cos(radAngle);
+            float z = planet.orbitRadius * sin(radAngle);
+            return glm::vec3(x, 0.0f, z);
+        }
+    }
+    return glm::vec3(0.0f, 0.0f, 0.0f);
 }

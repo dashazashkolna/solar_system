@@ -17,9 +17,16 @@ Scene::Scene()
 void Scene::focusOnSun() {
     camera.Position = glm::vec3(0.0f, 4.0f, 20.0f);
     camera.Front = glm::normalize(sunPosition - camera.Position);
-    camera.GetViewMatrix();
     camera.Yaw = -90.0f;
     camera.Pitch = 0.0f;
+    camera.updateCameraVectors();
+}
+
+void Scene::focusOnPlanet(const glm::vec3& planetPosition) {
+    camera.Position = planetPosition + glm::vec3(3.0f, 2.0f, 3.0f);
+    camera.Front = glm::normalize(planetPosition - camera.Position);
+    camera.Yaw = glm::degrees(atan2(camera.Front.z, camera.Front.x));
+    camera.Pitch = glm::degrees(asin(camera.Front.y));
     camera.updateCameraVectors();
 }
 

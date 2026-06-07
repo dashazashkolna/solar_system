@@ -35,7 +35,7 @@ struct Planet {
     bool hasTexture;
 
     std::unique_ptr<Model> ringModel;
-    std::unique_ptr<Texture> ringTexture; 
+    std::unique_ptr<Texture> ringTexture;
     bool hasRing;
 };
 
@@ -44,6 +44,7 @@ public:
     SolarSystem(Shader& planetShader, Shader& sunShader);
     void update(float deltaTime);
     void draw(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& viewPos);
+    glm::vec3 getEarthPosition() const;
 
 private:
     Shader& planetShader;

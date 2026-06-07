@@ -32,6 +32,9 @@ public:
     // Оновити позицію камери, щоб дивитися на Сонце
     void focusOnSun();
 
+    // Оновити позицію камери, щоб дивитися на планету
+    void focusOnPlanet(const glm::vec3& planetPosition);
+
 private:
     float lastX, lastY;
     bool firstMouse;
