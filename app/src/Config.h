@@ -18,8 +18,14 @@ namespace Config {
     namespace Paths {
         const std::string SHADER_VERT = "res/shaders/sphere.vert";
         const std::string SHADER_FRAG = "res/shaders/sphere.frag";
+        const std::string SUN_VERT = "res/shaders/sun.vert";
+        const std::string SUN_FRAG = "res/shaders/sun.frag";
         const std::string JUPITER_MODEL = "res/models/sphere.obj";
         const std::string JUPITER_TEXTURE = "res/textures/jupiter.jpg";
+        const std::string SKYBOX_TEXTURE = "res/textures/stars.jpg";
+        const std::string SKYBOX_VERT = "res/shaders/skybox.vert";
+        const std::string SKYBOX_FRAG = "res/shaders/skybox.frag";
+
     }
 
     namespace Lighting {

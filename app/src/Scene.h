@@ -10,6 +10,8 @@
 #pragma once
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include "Camera.h"
 #include "PointLight.h"
 #include "Material.h"
@@ -27,9 +29,13 @@ public:
     glm::mat4 getProjection(int width, int height);
     glm::mat4 getView();
 
+    // Оновити позицію камери, щоб дивитися на Сонце
+    void focusOnSun();
+
 private:
     float lastX, lastY;
     bool firstMouse;
+    glm::vec3 sunPosition;
 };
 
 

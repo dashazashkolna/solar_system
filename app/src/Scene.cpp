@@ -6,11 +6,22 @@
 #include "Config.h"
 
 Scene::Scene()
-    : camera(glm::vec3(0.0f, 0.0f, 3.0f)),
-      light(Config::Lighting::LIGHT_POS, Config::Lighting::LIGHT_COLOR),
+    : light(Config::Lighting::LIGHT_POS, Config::Lighting::LIGHT_COLOR),
       lastX(Config::SCR_WIDTH / 2.0f),
       lastY(Config::SCR_HEIGHT / 2.0f),
-      firstMouse(true) {}
+      firstMouse(true),
+      sunPosition(0.0f, 0.0f, 0.0f) {
+    focusOnSun();
+}
+
+void Scene::focusOnSun() {
+    camera.Position = glm::vec3(0.0f, 4.0f, 20.0f);
+    camera.Front = glm::normalize(sunPosition - camera.Position);
+    camera.GetViewMatrix();
+    camera.Yaw = -90.0f;
+    camera.Pitch = 0.0f;
+    camera.updateCameraVectors();
+}
 
 void Scene::setup() {
     glEnable(GL_DEPTH_TEST);
@@ -19,9 +30,6 @@ void Scene::setup() {
     glCullFace(GL_BACK);
 }
 
-void Scene::update(float deltaTime) {
-    // Оновлення камери або інших елементів сцени
-}
 
 void Scene::processInput(GLFWwindow* window, float deltaTime) {
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
@@ -32,6 +40,11 @@ void Scene::processInput(GLFWwindow* window, float deltaTime) {
         camera.ProcessKeyboard(LEFT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
         camera.ProcessKeyboard(RIGHT, deltaTime);
+
+    // Натисніть R, щоб повернути фокус на Сонце
+    if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS) {
+        focusOnSun();
+    }
 }
 
 void Scene::mouseCallback(double xpos, double ypos) {

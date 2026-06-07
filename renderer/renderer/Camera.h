@@ -19,7 +19,6 @@ public:
     void ProcessKeyboard(CameraMovement direction, float deltaTime);
     void ProcessMouseMovement(float xoffset, float yoffset);
 
-private:
     void updateCameraVectors();
 };
 

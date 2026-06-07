@@ -6,9 +6,9 @@
 #define SOLAR_SYSTEM_SOLARSYSTEM_H
 
 
-
 #pragma once
 #include <vector>
+#include <memory>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include "Model.h"
@@ -17,31 +17,48 @@
 #include "Material.h"
 
 struct Planet {
-    Model* model;
-    Texture* texture;
+    std::unique_ptr<Model> model;
+    std::unique_ptr<Texture> texture;
     Material material;
-    glm::vec3 position;
+
+    // Орбітальні параметри
+    float orbitRadius;
+    float orbitSpeed;
+    float currentAngle;
+
+    // Власні параметри
+    glm::vec3 color;
     glm::vec3 scale;
     float rotationSpeed;
     float currentRotation;
-    float orbitRadius;
-    float orbitSpeed;
-    float currentOrbitAngle;
+
+    bool hasTexture;
 };
 
 class SolarSystem {
 public:
-    SolarSystem(Shader& shader);
-    void loadPlanets();
+    SolarSystem(Shader& planetShader, Shader& sunShader);
     void update(float deltaTime);
-    void draw();
-    void setShaderUniforms(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& viewPos);
+    void draw(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& viewPos);
 
 private:
-    Shader& shader;
+    Shader& planetShader;
+    Shader& sunShader;
+
+    // Параметри для передачі в шейдер
+    glm::mat4 projection;
+    glm::mat4 view;
+    glm::vec3 viewPos;
+    glm::vec3 lightPos;
+    glm::vec3 lightColor;
+    glm::vec3 ambientLight;
+    float lightConstant, lightLinear, lightQuadratic;
+
     std::vector<Planet> planets;
-    void setupJupiter();
+
     void drawPlanet(Planet& planet);
+    void setupSun();
+    void setupPlanets();
 };
 
 

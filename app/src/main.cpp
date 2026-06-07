@@ -5,6 +5,8 @@
 #include "Scene.h"
 #include "SolarSystem.h"
 #include "Shader.h"
+#include "Skybox.h"
+#include "Texture.h"
 
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
@@ -32,10 +34,21 @@ int main() {
     initGLFW();
     scene.setup();
 
+    Shader skyboxShader(Config::Paths::SKYBOX_VERT.c_str(),
+                        Config::Paths::SKYBOX_FRAG.c_str());
+    Texture starTexture(Config::Paths::SKYBOX_TEXTURE.c_str());
+
     Shader shader(Config::Paths::SHADER_VERT.c_str(),
                   Config::Paths::SHADER_FRAG.c_str());
 
-    SolarSystem solarSystem(shader);
+    Shader sunShader(Config::Paths::SUN_VERT.c_str(),
+                     Config::Paths::SUN_FRAG.c_str());
+
+    Skybox skybox(&starTexture, &skyboxShader);
+    SolarSystem solarSystem(shader, sunShader);
+
+    std::cout << "=== Solar System ===" << std::endl;
+    std::cout << "Controls: WASD - move camera, Mouse - look around, R - focus on Sun" << std::endl;
 
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = glfwGetTime();
@@ -44,22 +57,20 @@ int main() {
 
         scene.processInput(window, deltaTime);
 
-        glClearColor(0.05f, 0.05f, 0.1f, 1.0f);
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glm::mat4 projection = scene.getProjection(Config::SCR_WIDTH, Config::SCR_HEIGHT);
         glm::mat4 view = scene.getView();
 
-        solarSystem.setShaderUniforms(projection, view, scene.camera.Position);
+        glDepthMask(GL_FALSE);
+        skybox.draw(projection, view);
+        glDepthMask(GL_TRUE);
 
-        shader.setVec3("lightPos", scene.light.position);
-        shader.setVec3("lightColor", scene.light.color);
-        shader.setFloat("lightConstant", scene.light.constant);
-        shader.setFloat("lightLinear", scene.light.linear);
-        shader.setFloat("lightQuadratic", scene.light.quadratic);
+        glEnable(GL_DEPTH_TEST);
 
         solarSystem.update(deltaTime);
-        solarSystem.draw();
+        solarSystem.draw(projection, view, scene.camera.Position);
 
         glfwSwapBuffers(window);
         glfwPollEvents();
