@@ -33,6 +33,10 @@ struct Planet {
     float currentRotation;
 
     bool hasTexture;
+
+    std::unique_ptr<Model> ringModel;
+    std::unique_ptr<Texture> ringTexture; 
+    bool hasRing;
 };
 
 class SolarSystem {

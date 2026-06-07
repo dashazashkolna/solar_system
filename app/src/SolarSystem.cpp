@@ -54,7 +54,7 @@ void SolarSystem::setupPlanets() {
     jupiter.color = glm::vec3(0.8f, 0.6f, 0.3f);
     jupiter.scale = glm::vec3(1.0f);
     jupiter.orbitRadius = 6.05f;
-    jupiter.orbitSpeed = 30.0f;
+    jupiter.orbitSpeed = 25.0f;
     jupiter.currentAngle = 0.0f;
     jupiter.rotationSpeed = 50.0f;
     jupiter.currentRotation = 0.0f;
@@ -73,8 +73,8 @@ void SolarSystem::setupPlanets() {
     saturn.hasTexture = true;
     saturn.color = glm::vec3(0.9f, 0.7f, 0.4f);
     saturn.scale = glm::vec3(0.8f);
-    saturn.orbitRadius = 9.0f;
-    saturn.orbitSpeed = 20.0f;
+    saturn.orbitRadius = 9.5f;
+    saturn.orbitSpeed = 10.0f;
     saturn.currentAngle = 120.0f;
     saturn.rotationSpeed = 40.0f;
     saturn.currentRotation = 0.0f;
@@ -84,6 +84,10 @@ void SolarSystem::setupPlanets() {
     saturn.material.specular = glm::vec3(0.5f, 0.4f, 0.3f);
     saturn.material.shininess = 28.0f;
 
+    saturn.hasRing = true;
+    saturn.ringModel = std::make_unique<Model>("res/models/ring.obj");
+    saturn.ringTexture = std::make_unique<Texture>("res/textures/ring.png");
+
     planets.push_back(std::move(saturn));
 
     // Марс
@@ -91,7 +95,7 @@ void SolarSystem::setupPlanets() {
     mars.model = std::make_unique<Model>("res/models/sphere.obj");
     mars.hasTexture = false;
     mars.color = glm::vec3(0.9f, 0.3f, 0.2f);
-    mars.scale = glm::vec3(0.6f);
+    mars.scale = glm::vec3(0.4f);
     mars.orbitRadius = 4.4f;
     mars.orbitSpeed = 45.0f;
     mars.currentAngle = 180.0f;
@@ -111,7 +115,7 @@ void SolarSystem::setupPlanets() {
     earth.texture = std::make_unique<Texture>("res/textures/earth.jpg");
     earth.hasTexture = true;
     earth.color = glm::vec3(0.2f, 0.5f, 0.8f);
-    earth.scale = glm::vec3(0.7f);
+    earth.scale = glm::vec3(0.6f);
     earth.orbitRadius = 3.0f;
     earth.orbitSpeed = 35.0f;
     earth.currentAngle = 60.0f;
@@ -175,9 +179,31 @@ void SolarSystem::drawPlanet(Planet& planet) {
         float z = planet.orbitRadius * sin(radAngle);
         model = glm::translate(model, glm::vec3(x, 0.0f, z));
         model = glm::rotate(model, glm::radians(planet.currentRotation), glm::vec3(0.0f, 1.0f, 0.0f));
+
+        if (planet.hasRing && planet.ringModel) {
+            glm::mat4 ringModel = model;  // копіюємо матрицю планети
+
+            float ringScale = 0.3f;
+            ringModel = glm::scale(ringModel, glm::vec3(ringScale, ringScale, ringScale));
+
+            ringModel = glm::rotate(ringModel, glm::radians(45.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+
+            planetShader.setMat4("model", ringModel);
+            planetShader.setMat3("normalMatrix", glm::transpose(glm::inverse(glm::mat3(ringModel))));
+
+            if (planet.ringTexture) {
+                planet.ringTexture->bind(0);
+                planetShader.setInt("material.useTexture", 1);
+            } else {
+                planetShader.setInt("material.useTexture", 0);
+                planetShader.setVec3("material.color", glm::vec3(0.8f, 0.7f, 0.5f));
+            }
+
+            planet.ringModel->Draw();
+        }
+
         model = glm::scale(model, planet.scale);
 
-        // Матриця нормалей для правильного освітлення
         glm::mat3 normalMatrix = glm::transpose(glm::inverse(glm::mat3(model)));
 
         planetShader.setMat4("model", model);
